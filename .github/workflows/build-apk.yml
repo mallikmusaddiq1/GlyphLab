@@ -54,6 +54,8 @@ jobs:
 
       - name: Add Android Platform & Sync
         run: |
+          rm -f capacitor.config.*
+          echo '{"appId":"com.mallikmusaddiq1.glyphlab","appName":"GlyphLab","webDir":"www","server":{"androidScheme":"https"},"android":{"backgroundColor":"#0D0D0F","allowMixedContent":true}}' > capacitor.config.json
           npx cap add android
           npx cap sync android
 
