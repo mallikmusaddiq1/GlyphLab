@@ -1,0 +1,12 @@
+1{
+  "appId": "com.mallikmusaddiq1.glyphlab",
+  "appName": "GlyphLab",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0D0D0F",
+    "allowMixedContent": true
+  }
+}
