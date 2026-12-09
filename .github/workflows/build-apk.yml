@@ -1,0 +1,91 @@
+name: Build GlyphLab Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout GlyphLab
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Capacitor Dependencies
+        run: npm install
+
+      - name: Prepare Web Assets for APK
+        run: |
+          rm -rf www
+          mkdir -p www
+          cp index.html manifest.json www/
+          cp -r assets css data html js lib www/
+
+          # Offline APK me Service Worker cache conflict se bachne ke liye lightweight stub
+          cat << 'EOF' > www/service-worker.js
+          self.addEventListener('install', () => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          EOF
+
+          # Existing index.html ko chhede bina build time par android-bridge.js inject karein
+          node << 'EOF'
+          const fs = require('fs');
+          let html = fs.readFileSync('www/index.html', 'utf8');
+          if (fs.existsSync('www/js/android-bridge.js') && !html.includes('js/android-bridge.js')) {
+            const tag = '  <script src="js/android-bridge.js"></script>\n</body>';
+            html = html.includes('</body>')
+              ? html.replace('</body>', tag)
+              : html + '\n<script src="js/android-bridge.js"></script>\n';
+            fs.writeFileSync('www/index.html', html, 'utf8');
+          }
+          EOF
+
+      - name: Add Android Platform & Sync
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Generate Android App Icons
+        run: |
+          if [ -f "assets/icon.png" ]; then
+            mkdir -p resources
+            cp assets/icon.png resources/icon.png
+            npx capacitor-assets generate --android --iconBackgroundColor '#0D0D0F' --splashBackgroundColor '#0D0D0F' || true
+          fi
+
+      - name: Enable Large Heap for Unicode & Workers
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const manifestPath = 'android/app/src/main/AndroidManifest.xml';
+          let xml = fs.readFileSync(manifestPath, 'utf8');
+          if (!xml.includes('android:largeHeap')) {
+            xml = xml.replace('<application', '<application\n        android:largeHeap="true"');
+            fs.writeFileSync(manifestPath, xml, 'utf8');
+          }
+          EOF
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../GlyphLab-debug.apk
+
+      - name: Upload GlyphLab APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GlyphLab-Android-APK
+          path: GlyphLab-debug.apk
