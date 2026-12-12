@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v0.0.3";
+const CACHE_VERSION = "1.0";
 const CACHE_NAME = `glyphlab-dynamic-${CACHE_VERSION}`;
 
 const SHELL_ASSETS = [

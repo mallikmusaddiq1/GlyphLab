@@ -1,6 +1,6 @@
 {
   "name": "glyphlab",
-  "version": "0.0.3",
+  "version": "1.0",
   "private": true,
   "description": "GlyphLab Unicode & Glyph Explorer Android App",
   "dependencies": {
