@@ -33,21 +33,18 @@ jobs:
           cp index.html manifest.json www/
           cp -r assets css data html js lib www/
 
-          # Offline APK me Service Worker cache conflict se bachne ke liye lightweight stub
           cat << 'EOF' > www/service-worker.js
+          const CACHE_VERSION="2.0.0";
           self.addEventListener('install', () => self.skipWaiting());
           self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
           EOF
 
-          # Existing index.html ko chhede bina build time par android-bridge.js inject karein
           node << 'EOF'
           const fs = require('fs');
           let html = fs.readFileSync('www/index.html', 'utf8');
           if (fs.existsSync('www/js/android-bridge.js') && !html.includes('js/android-bridge.js')) {
-            const tag = '  <script src="js/android-bridge.js"></script>\n</body>';
-            html = html.includes('</body>')
-              ? html.replace('</body>', tag)
-              : html + '\n<script src="js/android-bridge.js"></script>\n';
+            const tag = '<script src="./js/android-bridge.js"></script></body>';
+            html = html.includes('</body>') ? html.replace('</body>', tag) : html + tag;
             fs.writeFileSync('www/index.html', html, 'utf8');
           }
           EOF
@@ -67,7 +64,7 @@ jobs:
             npx capacitor-assets generate --android --iconBackgroundColor '#0D0D0F' --splashBackgroundColor '#0D0D0F' || true
           fi
 
-      - name: Enable Large Heap for Unicode & Workers
+      - name: Configure Android Manifest & Version
         run: |
           node << 'EOF'
           const fs = require('fs');
@@ -77,6 +74,11 @@ jobs:
             xml = xml.replace('<application', '<application\n        android:largeHeap="true"');
             fs.writeFileSync(manifestPath, xml, 'utf8');
           }
+          const gradlePath = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(gradlePath, 'utf8');
+          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 2');
+          gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "2.0.0"');
+          fs.writeFileSync(gradlePath, gradle, 'utf8');
           EOF
 
       - name: Build Debug APK
@@ -84,10 +86,10 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../GlyphLab-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../GlyphLab-2.0.0-debug.apk
 
       - name: Upload GlyphLab APK
         uses: actions/upload-artifact@v4
         with:
           name: GlyphLab-Android-APK
-          path: GlyphLab-debug.apk
+          path: GlyphLab-2.0.0-debug.apk

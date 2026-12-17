@@ -1,17 +1,1 @@
-#transformContent:not(.font-grid-expanded) .detail-item {
-    height: 26px !important;
-    overflow: hidden;
-}
-
-#transformContent:not(.font-grid-expanded) .detail-val {
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    max-width: 70%;
-}
-
-#transformContent:not(.font-grid-expanded) .detail-label {
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-}
+#transformContent::-webkit-scrollbar{display:none}.font-cat-title{font-weight:800;color:#ffa500;margin:10px 0 6px 4px;font-size:0.8rem;text-transform:uppercase;letter-spacing:1px}.font-cat-grid{display:grid;grid-template-rows:repeat(5,auto);align-items:start;grid-auto-flow:column;grid-auto-columns:85%;overflow-x:auto;gap:6px;padding-bottom:6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.font-cat-grid::-webkit-scrollbar{display:none}#transformContent:not(.font-grid-expanded) .detail-item{height:26px !important;overflow:hidden}#transformContent:not(.font-grid-expanded) .detail-val{white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:70%}#transformContent:not(.font-grid-expanded) .detail-label{white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
